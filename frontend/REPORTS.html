@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Investigation Reports</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <h2>ZYPHORA</h2>
+
+    <p>Criminal Analysis</p>
+
+    <a href="dashboard.html">📊 Dashboard</a>
+
+    <a href="search.html">🔍 Criminal Profile</a>
+
+    <a href="network.html">🕸 Network Analysis</a>
+
+    <a href="reports.html">📄 Reports</a>
+
+    <a href="index.html">🚪 Logout</a>
+
+</div>
+
+
+<div class="main">
+
+    <div class="top">
+
+        <h1>Investigation Reports</h1>
+
+        <span>👤 Investigator</span>
+
+    </div>
+
+
+    <!-- REPORT SEARCH -->
+
+    <div class="box">
+
+        <h2>Generate Investigation Report</h2>
+
+        <p>
+            Enter a person ID to generate an analytical report.
+        </p>
+
+        <form onsubmit="generateReport(event)">
+
+            <input
+                class="search"
+                id="reportPerson"
+                type="text"
+                placeholder="Example: Person_43"
+            >
+
+            <button type="submit">
+                GENERATE REPORT
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- REPORT RESULT -->
+
+    <div
+        class="box"
+        id="reportResult"
+        style="display:none;"
+    >
+
+        <h2>Investigation Report</h2>
+
+        <hr>
+
+        <h3>👤 Person</h3>
+
+        <p>
+            <b>Person:</b>
+            <span id="reportName"></span>
+        </p>
+
+
+        <h3>🕸 Network Analysis</h3>
+
+        <p>
+            <b>Degree:</b>
+            <span id="reportDegree"></span>
+        </p>
+
+        <p>
+            <b>Connected People:</b>
+            <span id="reportConnections"></span>
+        </p>
+
+        <p>
+            <b>Network Size:</b>
+            <span id="reportNetworkSize"></span>
+        </p>
+
+        <p>
+            <b>Community:</b>
+            <span id="reportCommunity"></span>
+        </p>
+
+
+        <h3>⚠ Risk Assessment</h3>
+
+        <p>
+            <b>Network Risk Score:</b>
+            <span id="reportRiskScore"></span>%
+        </p>
+
+        <p>
+            <b>Risk Level:</b>
+            <span id="reportRiskLevel"></span>
+        </p>
+
+
+        <h3>🤖 AI Analysis</h3>
+
+        <p>
+            <b>ML Model:</b>
+            <span id="reportAIModel"></span>
+        </p>
+
+        <p>
+            <b>AI Anomaly Score:</b>
+            <span id="reportAIScore"></span>%
+        </p>
+
+        <p>
+            <b>AI Assessment:</b>
+            <span id="reportAIAssessment"></span>
+        </p>
+
+        <p>
+            <b>Average Neighbor Degree:</b>
+            <span id="reportNeighborDegree"></span>
+        </p>
+
+        <p>
+            <b>Clustering:</b>
+            <span id="reportClustering"></span>
+        </p>
+
+    </div>
+
+</div>
+
+
+<script src="script.js"></script>
+
+
+<script>
+
+async function generateReport(event) {
+
+    event.preventDefault();
+
+    const person =
+        document
+            .getElementById("reportPerson")
+            .value
+            .trim();
+
+    if (person === "") {
+
+        alert("Please enter a person ID.");
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/network/person/${encodeURIComponent(person)}`
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(data.error);
+
+            return;
+        }
+
+
+        // ============================================
+        // PERSON
+        // ============================================
+
+        document.getElementById("reportName")
+            .textContent =
+            data.person;
+
+
+        // ============================================
+        // NETWORK
+        // ============================================
+
+        document.getElementById("reportDegree")
+            .textContent =
+            data.analysis.degree;
+
+
+        document.getElementById("reportConnections")
+            .textContent =
+            data.analysis.connected_people;
+
+
+        document.getElementById("reportNetworkSize")
+            .textContent =
+            data.analysis.network_size;
+
+
+        document.getElementById("reportCommunity")
+            .textContent =
+            data.analysis.community;
+
+
+        // ============================================
+        // RISK
+        // ============================================
+
+        document.getElementById("reportRiskScore")
+            .textContent =
+            data.analysis.risk_score;
+
+
+        document.getElementById("reportRiskLevel")
+            .textContent =
+            data.analysis.risk_level;
+
+
+        // ============================================
+        // AI
+        // ============================================
+
+        const ai =
+            data.analysis.ai_analysis;
+
+
+        document.getElementById("reportAIModel")
+            .textContent =
+            ai.ml_model;
+
+
+        document.getElementById("reportAIScore")
+            .textContent =
+            ai.ai_anomaly_score;
+
+
+        document.getElementById("reportAIAssessment")
+            .textContent =
+            ai.ai_assessment;
+
+
+        document.getElementById("reportNeighborDegree")
+            .textContent =
+            ai.features.average_neighbor_degree;
+
+
+        document.getElementById("reportClustering")
+            .textContent =
+            ai.features.clustering;
+
+
+        // Show report
+
+        document.getElementById("reportResult")
+            .style.display =
+            "block";
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Could not connect to the ZYPHORA backend."
+        );
+
+    }
+
+}
+
+</script>
+
+
+</body>
+
+</html>

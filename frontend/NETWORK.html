@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Network Analysis</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+
+<div class="sidebar">
+
+    <h2>ZYPHORA</h2>
+
+    <p>Criminal Analysis</p>
+
+
+    <a href="dashboard.html">
+        📊 Dashboard
+    </a>
+
+
+    <a href="search.html">
+        🔍 Criminal Profile
+    </a>
+
+
+    <a href="network.html">
+        🕸 Network Analysis
+    </a>
+
+
+    <a href="reports.html">
+        📄 Reports
+    </a>
+
+
+    <a href="index.html">
+        🚪 Logout
+    </a>
+
+</div>
+
+
+
+<div class="main">
+
+
+    <!-- TOP BAR -->
+
+    <div class="top">
+
+        <h1>Network Analysis</h1>
+
+        <span>
+            👤 Investigator
+        </span>
+
+    </div>
+
+
+
+    <!-- NETWORK TITLE -->
+
+    <div class="box">
+
+        <h2 id="networkTitle">
+            Criminal Network
+        </h2>
+
+
+        <p id="networkDescription">
+
+            Relationship visualization between
+            criminal entities.
+
+        </p>
+
+    </div>
+
+
+
+    <!-- NETWORK STATISTICS -->
+
+    <div class="box" id="networkStats">
+
+        <p>
+
+            <b>Investigated Person:</b>
+
+            <span id="investigatedPerson">
+                Loading...
+            </span>
+
+        </p>
+
+
+        <p>
+
+            <b>Connected People:</b>
+
+            <span id="nodeCount">
+                0
+            </span>
+
+        </p>
+
+
+        <p>
+
+            <b>Connections:</b>
+
+            <span id="edgeCount">
+                0
+            </span>
+
+        </p>
+
+    </div>
+
+
+
+    <!-- NETWORK GRAPH -->
+
+    <div
+        class="network"
+        id="networkContainer">
+
+    </div>
+
+
+
+    <!-- NETWORK LEGEND -->
+
+    <div
+        class="box"
+        id="networkLegend">
+
+        <h2>
+            Network Legend
+        </h2>
+
+    </div>
+
+
+
+    <!-- NETWORK RISK ANALYSIS -->
+
+
+
+<div class="box" id="riskAnalysis">
+
+    <h2>Network Risk Analysis</h2>
+
+    <p>
+        <b>Degree:</b>
+        <span id="riskDegree">0</span>
+    </p>
+
+    <p>
+        <b>Direct Connections:</b>
+        <span id="riskConnections">0</span>
+    </p>
+
+    <p>
+        <b>Network Size:</b>
+        <span id="riskNetworkSize">0</span>
+    </p>
+
+    <p>
+        <b>Community:</b>
+        <span id="riskCommunity">0</span>
+    </p>
+
+    <p>
+        <b>Network Risk Score:</b>
+        <span id="riskScore">0</span>%
+    </p>
+
+    <p>
+        <b>Risk Level:</b>
+        <span id="riskLevel">Loading...</span>
+    </p>
+
+    <hr>
+
+    <h3>🤖 AI Network Analysis</h3>
+
+    <p>
+        <b>ML Model:</b>
+        <span id="aiModel">Loading...</span>
+    </p>
+
+    <p>
+        <b>AI Anomaly Score:</b>
+        <span id="aiScore">0</span>%
+    </p>
+
+    <div class="ai-score-bar">
+    <div id="aiScoreFill"></div>
+</div>
+
+    <p>
+        <b>AI Assessment:</b>
+        <span id="aiAssessment">Loading...</span>
+    </p>
+
+    <p>
+        <b>Average Neighbor Degree:</b>
+        <span id="aiNeighborDegree">0</span>
+    </p>
+
+    <p>
+        <b>Clustering:</b>
+        <span id="aiClustering">0</span>
+    </p>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script src="script.js"></script>
+
+
+
+<script>
+
+    const params =
+        new URLSearchParams(
+            window.location.search
+        );
+
+
+    const person =
+        params.get("person");
+
+
+    if (person) {
+
+        loadPersonNetwork(person);
+
+    }
+
+</script>
+
+
+
+</body>
+
+</html>

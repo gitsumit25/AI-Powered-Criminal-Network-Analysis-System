@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Criminal Profile</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+
+<div class="sidebar">
+
+    <h2>ZYPHORA</h2>
+
+    <p>Criminal Analysis</p>
+
+
+    <a href="dashboard.html">
+        📊 Dashboard
+    </a>
+
+    <a href="search.html">
+        🔍 Criminal Profile
+    </a>
+
+    <a href="network.html">
+        🕸 Network Analysis
+    </a>
+
+    <a href="reports.html">
+        📄 Reports
+    </a>
+
+    <a href="index.html">
+        🚪 Logout
+    </a>
+
+</div>
+
+
+
+<div class="main">
+
+
+    <!-- TOP BAR -->
+
+    <div class="top">
+
+        <h1>Criminal Profile</h1>
+
+        <span>
+            👤 Investigator
+        </span>
+
+    </div>
+
+
+
+    <!-- SEARCH -->
+
+    <div class="box">
+
+        <h2>Search Criminal</h2>
+
+
+        <form onsubmit="searchPerson(event)">
+
+            <input
+                id="personSearch"
+                class="search"
+                type="text"
+                placeholder="Enter Criminal Name or ID"
+            >
+
+
+            <button type="submit">
+                SEARCH
+            </button>
+
+        </form>
+
+    </div>
+
+
+
+    <!-- PROFILE RESULT -->
+
+    <div class="profile">
+
+
+        <!-- LEFT PROFILE CARD -->
+
+        <div class="box">
+
+            <div class="profile-icon">
+                👤
+            </div>
+
+
+            <h2>
+                Search a Person
+            </h2>
+
+
+            <p>
+                Enter a Person ID above
+                to investigate.
+            </p>
+
+        </div>
+
+
+
+        <!-- RIGHT INFORMATION CARD -->
+
+        <div class="box">
+
+            <h2>
+                Criminal Information
+            </h2>
+
+            <hr>
+
+
+            <p>
+                Search results will appear here.
+            </p>
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+<script src="script.js"></script>
+
+
+</body>
+
+</html>
