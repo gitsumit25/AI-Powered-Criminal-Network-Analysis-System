@@ -568,30 +568,48 @@ async function loadPersonNetwork(personName) {
 
             if (data.analysis.ai_analysis) {
 
-                const ai =
-                    data.analysis.ai_analysis;
+    const ai =
+        data.analysis.ai_analysis;
+
+    document.getElementById("aiModel").textContent =
+        ai.ml_model;
+
+    document.getElementById("aiScore").textContent =
+        ai.ai_anomaly_score;
+
+    document.getElementById("aiAssessment").textContent =
+        ai.ai_assessment;
+
+    document.getElementById("aiNeighborDegree").textContent =
+        ai.features.average_neighbor_degree;
+
+    document.getElementById("aiClustering").textContent =
+        ai.features.clustering;
 
 
-                document.getElementById("aiModel").textContent =
-                    ai.ml_model;
+    // ========================================================
+    // DATA SOURCES
+    // ========================================================
 
+    const sources =
+        ai.data_sources || [];
 
-                document.getElementById("aiScore").textContent =
-                    ai.ai_anomaly_score;
+    const sourceElement =
+        document.getElementById("aiDataSources");
 
+    if (sourceElement) {
 
-                document.getElementById("aiAssessment").textContent =
-                    ai.ai_assessment;
+        sourceElement.innerHTML =
+            sources
+                .map(
+                    source =>
+                        `<span class="entity-tag">${source}</span>`
+                )
+                .join("");
 
+    }
 
-                document.getElementById("aiNeighborDegree").textContent =
-                    ai.features.average_neighbor_degree;
-
-
-                document.getElementById("aiClustering").textContent =
-                    ai.features.clustering;
-
-            }
+}
 
         }
 
