@@ -19,6 +19,7 @@ async function searchPerson(event) {
     let endpoint;
 
     // Detect the entity type
+
     if (query.toLowerCase().startsWith("person_")) {
 
         endpoint =
@@ -41,27 +42,36 @@ async function searchPerson(event) {
 
     } else {
 
-        // Anything else is treated as a location
+        // Normal names use the network API
         endpoint =
-            `/investigate/location/${encodeURIComponent(query)}`;
+            `/network/person/${encodeURIComponent(query)}`;
     }
-
 
     try {
 
-        const response = await fetch(endpoint);
+        const response =
+            await fetch(endpoint);
 
-        const data = await response.json();
-
+        const data =
+            await response.json();
 
         if (!response.ok) {
 
-            alert(data.error);
+            alert(data.error || "Person not found.");
             return;
         }
 
+        // Normal person search opens network analysis
+        if (data.nodes && data.edges) {
 
-        displayResult(data);
+            window.location.href =
+                `network.html?person=${encodeURIComponent(data.person)}`;
+
+        } else {
+
+            displayResult(data);
+
+        }
 
     } catch (error) {
 
@@ -72,7 +82,6 @@ async function searchPerson(event) {
         );
     }
 }
-
 
 
 // ============================================================
@@ -609,7 +618,7 @@ async function loadPersonNetwork(personName) {
 
     }
 
-}
+}   
 
         }
 
