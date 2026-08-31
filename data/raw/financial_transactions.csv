@@ -1,0 +1,9 @@
+Transaction_ID,Sender,Receiver,Amount,Date,Transaction_Type
+TXN_001,Rahul Sharma,Amit Verma,45000,2026-01-18,Transfer
+TXN_002,Vikash Yadav,Rahul Sharma,12000,2026-01-25,Transfer
+TXN_003,Rahul Sharma,Rohit Singh,68000,2026-02-12,Transfer
+TXN_004,Karan Malhotra,Rahul Sharma,25000,2026-03-18,Transfer
+TXN_005,Rahul Sharma,Arjun Gupta,90000,2026-03-22,Transfer
+TXN_006,Amit Verma,Sandeep Mishra,15000,2026-03-30,Transfer
+TXN_007,Vikash Yadav,Rohit Singh,32000,2026-04-04,Transfer
+TXN_008,Rahul Sharma,Vikash Yadav,75000,2026-04-10,Transfer

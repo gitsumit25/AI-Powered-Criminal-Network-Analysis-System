@@ -1,0 +1,11 @@
+Case_ID,Person,Crime_Type,Date,Location,Case_Status
+CASE_1001,Rahul Sharma,Financial Fraud,2026-01-14,Delhi,Open
+CASE_1002,Amit Verma,Vehicle Theft,2026-01-22,Noida,Under Investigation
+CASE_1003,Vikash Yadav,Cyber Fraud,2026-02-03,Ghaziabad,Open
+CASE_1004,Rohit Singh,Extortion,2026-02-18,Delhi,Under Investigation
+CASE_1005,Arjun Gupta,Illegal Gambling,2026-03-02,Meerut,Open
+CASE_1006,Karan Malhotra,Financial Fraud,2026-03-15,Noida,Closed
+CASE_1007,Neeraj Kumar,Cyber Fraud,2026-03-28,Delhi,Open
+CASE_1008,Sandeep Mishra,Vehicle Theft,2026-04-06,Ghaziabad,Under Investigation
+CASE_1009,Pooja Mehta,Identity Fraud,2026-04-14,Delhi,Open
+CASE_1010,Nitin Joshi,Cyber Fraud,2026-04-21,Noida,Open

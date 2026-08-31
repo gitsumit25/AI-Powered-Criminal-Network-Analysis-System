@@ -1,0 +1,12 @@
+Call_ID,Caller,Receiver,Call_Date,Duration_Minutes
+CALL_001,Rahul Sharma,Amit Verma,2026-01-15,12
+CALL_002,Rahul Sharma,Vikash Yadav,2026-01-17,8
+CALL_003,Rahul Sharma,Rohit Singh,2026-01-20,21
+CALL_004,Amit Verma,Sandeep Mishra,2026-01-23,15
+CALL_005,Vikash Yadav,Rohit Singh,2026-02-10,18
+CALL_006,Rahul Sharma,Arjun Gupta,2026-02-25,7
+CALL_007,Rahul Sharma,Karan Malhotra,2026-03-16,11
+CALL_008,Rahul Sharma,Neeraj Kumar,2026-03-21,5
+CALL_009,Rohit Singh,Amit Verma,2026-03-29,9
+CALL_010,Pooja Mehta,Rahul Sharma,2026-04-01,14
+CALL_011,Nitin Joshi,Vikash Yadav,2026-04-05,6

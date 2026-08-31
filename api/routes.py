@@ -1,5 +1,5 @@
 from flask import Blueprint
-from utils.data_loader import load_crime_data
+from utils.data_loader import load_crime_data, load_all_data
 from services.investigator import investigate_person
 from services.graph_analysis import get_person_network
 api = Blueprint("api", __name__)
@@ -8,7 +8,7 @@ api = Blueprint("api", __name__)
 def home():
     return {
         "project": "ZYPHORA",
-        "status": "running"
+        "status": "running" 
     }
 
 #api for the person
@@ -162,9 +162,12 @@ def investigate_location(location_name):
 @api.route("/network/person/<person_name>")
 def person_network(person_name):
 
-    df = load_crime_data()
+    data = load_all_data()
 
-    network = get_person_network(df, person_name)
+    network = get_person_network(
+        data,
+        person_name
+    )
 
     if network is None:
         return {

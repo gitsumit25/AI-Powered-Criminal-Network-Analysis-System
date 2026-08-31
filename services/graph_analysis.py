@@ -20,29 +20,181 @@ def get_degree_analysis(G):
 
 
 # ============================================================
-# BUILD PERSON GRAPH
+# BUILD PERSON GRAPH FROM MULTIPLE SOURCES
 # ============================================================
 
 def build_person_graph(df):
 
-    person_connections = df[
-        ["Person", "Associated_Person"]
-    ].drop_duplicates()
+    person_graph = nx.Graph()
 
-    # Remove self-connections
-    person_connections = person_connections[
-        person_connections["Person"]
-        != person_connections["Associated_Person"]
+    # --------------------------------------------------------
+    # EXISTING CRIME DATA
+    # --------------------------------------------------------
+
+    if (
+        "Person" in df.columns
+        and "Associated_Person" in df.columns
+    ):
+
+        person_connections = df[
+            ["Person", "Associated_Person"]
+        ].dropna().drop_duplicates()
+
+        person_connections = person_connections[
+            person_connections["Person"]
+            != person_connections["Associated_Person"]
+        ]
+
+        for _, row in person_connections.iterrows():
+
+            person_graph.add_edge(
+                row["Person"],
+                row["Associated_Person"]
+            )
+
+    return person_graph
+
+
+# ============================================================
+# ADD RELATIONSHIP TO GRAPH
+# ============================================================
+
+def add_relationships(
+    person_graph,
+    source_df,
+    column1,
+    column2
+):
+
+    if (
+        column1 not in source_df.columns
+        or column2 not in source_df.columns
+    ):
+        return
+
+    connections = source_df[
+        [column1, column2]
+    ].dropna().drop_duplicates()
+
+    connections = connections[
+        connections[column1]
+        != connections[column2]
     ]
+
+    for _, row in connections.iterrows():
+
+        person_graph.add_edge(
+            row[column1],
+            row[column2]
+        )
+
+
+# ============================================================
+# BUILD MULTI-SOURCE PERSON GRAPH
+# ============================================================
+
+def build_multi_source_graph(data):
 
     person_graph = nx.Graph()
 
-    for _, row in person_connections.iterrows():
+    # --------------------------------------------------------
+    # FIR / POLICE RECORDS
+    # --------------------------------------------------------
 
-        person_graph.add_edge(
-            row["Person"],
-            row["Associated_Person"]
+    if "fir_police" in data:
+
+        fir_df = data["fir_police"]
+
+        # Add people appearing in FIR records
+        if "Person" in fir_df.columns:
+
+            for person in fir_df["Person"].dropna().unique():
+
+                person_graph.add_node(person)
+
+
+    # --------------------------------------------------------
+    # CDR RECORDS
+    # --------------------------------------------------------
+
+    if "cdr" in data:
+
+        cdr_df = data["cdr"]
+
+        add_relationships(
+            person_graph,
+            cdr_df,
+            "Caller",
+            "Receiver"
         )
+
+
+    # --------------------------------------------------------
+    # FINANCIAL TRANSACTIONS
+    # --------------------------------------------------------
+
+    if "financial" in data:
+
+        financial_df = data["financial"]
+
+        add_relationships(
+            person_graph,
+            financial_df,
+            "Sender",
+            "Receiver"
+        )
+
+
+    # --------------------------------------------------------
+    # SURVEILLANCE RECORDS
+    # --------------------------------------------------------
+
+    if "surveillance" in data:
+
+        surveillance_df = data["surveillance"]
+
+        if "Person" in surveillance_df.columns:
+
+            for person in surveillance_df[
+                "Person"
+            ].dropna().unique():
+
+                person_graph.add_node(person)
+
+
+    # --------------------------------------------------------
+    # SOCIAL MEDIA INTELLIGENCE
+    # --------------------------------------------------------
+
+    if "social_media" in data:
+
+        social_df = data["social_media"]
+
+        if "Person" in social_df.columns:
+
+            for person in social_df[
+                "Person"
+            ].dropna().unique():
+
+                person_graph.add_node(person)
+
+
+    # --------------------------------------------------------
+    # CRIMINAL HISTORY
+    # --------------------------------------------------------
+
+    if "criminal_history" in data:
+
+        history_df = data["criminal_history"]
+
+        if "Person" in history_df.columns:
+
+            for person in history_df[
+                "Person"
+            ].dropna().unique():
+
+                person_graph.add_node(person)
+
 
     return person_graph
 
@@ -68,6 +220,16 @@ def get_person_degree_analysis(person_graph):
 
 def detect_communities(person_graph):
 
+    if person_graph.number_of_nodes() == 0:
+
+        return []
+
+    if person_graph.number_of_edges() == 0:
+
+        return [
+            set(person_graph.nodes())
+        ]
+
     communities = community.greedy_modularity_communities(
         person_graph
     )
@@ -79,23 +241,21 @@ def detect_communities(person_graph):
 # PERSON NETWORK ANALYSIS
 # ============================================================
 
-def get_person_network(df, person_name):
+def get_person_network(data, person_name):  
 
     # --------------------------------------------------------
-    # BUILD COMPLETE PERSON NETWORK
+    # BUILD PERSON GRAPH
     # --------------------------------------------------------
 
-    person_graph = build_person_graph(df)
-
+    person_graph = build_multi_source_graph(data)
 
     # --------------------------------------------------------
-    # CHECK WHETHER PERSON EXISTS
+    # CHECK PERSON
     # --------------------------------------------------------
 
     if person_name not in person_graph:
 
         return None
-
 
     # --------------------------------------------------------
     # FIND DIRECT CONNECTIONS
@@ -104,7 +264,6 @@ def get_person_network(df, person_name):
     connected_people = list(
         person_graph.neighbors(person_name)
     )
-
 
     # --------------------------------------------------------
     # BASIC NETWORK INDICATORS
@@ -122,7 +281,6 @@ def get_person_network(df, person_name):
         connected_count + 1
     )
 
-
     # --------------------------------------------------------
     # RULE-BASED NETWORK SCORE
     # --------------------------------------------------------
@@ -133,7 +291,6 @@ def get_person_network(df, person_name):
         +
         (connected_count * 5)
     )
-
 
     if risk_score >= 70:
 
@@ -147,7 +304,6 @@ def get_person_network(df, person_name):
 
         risk_level = "LOW"
 
-
     # --------------------------------------------------------
     # COMMUNITY DETECTION
     # --------------------------------------------------------
@@ -156,11 +312,7 @@ def get_person_network(df, person_name):
         person_graph
     )
 
-
-    # Map each person to a community
-
     community_map = {}
-
 
     for community_id, group in enumerate(
         detected_communities,
@@ -173,16 +325,14 @@ def get_person_network(df, person_name):
                 community_id
             )
 
-
     # --------------------------------------------------------
     # AI / ML ANALYSIS
     # --------------------------------------------------------
 
     ai_analysis = calculate_ai_anomaly(
-        df,
-        person_name
-    )
-
+    data,
+    person_name
+     )
 
     # --------------------------------------------------------
     # CREATE INVESTIGATION SUBGRAPH
@@ -192,18 +342,15 @@ def get_person_network(df, person_name):
         person_name
     ] + connected_people
 
-
     network_graph = person_graph.subgraph(
         network_nodes
     )
-
 
     # --------------------------------------------------------
     # PREPARE NODES
     # --------------------------------------------------------
 
     nodes = []
-
 
     for person in network_graph.nodes():
 
@@ -225,13 +372,11 @@ def get_person_network(df, person_name):
 
         })
 
-
     # --------------------------------------------------------
     # PREPARE EDGES
     # --------------------------------------------------------
 
     edges = []
-
 
     for person1, person2 in network_graph.edges():
 
@@ -245,9 +390,8 @@ def get_person_network(df, person_name):
 
         })
 
-
     # --------------------------------------------------------
-    # RETURN COMPLETE RESULT
+    # RETURN RESULT
     # --------------------------------------------------------
 
     return {
@@ -262,8 +406,6 @@ def get_person_network(df, person_name):
             edges,
 
         "analysis": {
-
-            # Network statistics
 
             "degree":
                 degree,
@@ -280,15 +422,11 @@ def get_person_network(df, person_name):
                     0
                 ),
 
-            # Rule-based network score
-
             "risk_score":
                 risk_score,
 
             "risk_level":
                 risk_level,
-
-            # AI / ML result
 
             "ai_analysis":
                 ai_analysis

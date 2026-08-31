@@ -1,0 +1,9 @@
+Record_ID,Person,Platform,Date,Observation
+SOC_001,Rahul Sharma,Platform_A,2026-01-19,Frequent interaction with Amit Verma
+SOC_002,Amit Verma,Platform_B,2026-01-24,Repeated interaction with Sandeep Mishra
+SOC_003,Vikash Yadav,Platform_A,2026-02-08,Shared activity with Rohit Singh
+SOC_004,Rohit Singh,Platform_C,2026-02-22,Repeated interaction with Rahul Sharma
+SOC_005,Arjun Gupta,Platform_A,2026-03-05,Interaction with Rahul Sharma
+SOC_006,Karan Malhotra,Platform_B,2026-03-19,Interaction with Rahul Sharma
+SOC_007,Neeraj Kumar,Platform_C,2026-03-23,Interaction with Rahul Sharma
+SOC_008,Pooja Mehta,Platform_A,2026-04-16,Interaction with Rahul Sharma

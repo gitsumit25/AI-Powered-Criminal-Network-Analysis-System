@@ -69,7 +69,7 @@ Case_67,Person_29,Phone_18,Vehicle_14,Lucknow,Theft,2025-02-08,Person_8
 Case_68,Person_45,Phone_29,Vehicle_5,Lucknow,Theft,2025-10-26,Person_24
 Case_69,Person_36,Phone_5,Vehicle_14,Delhi,Theft,2025-07-06,Person_20
 Case_70,Person_3,Phone_29,Vehicle_12,Delhi,Fraud,2025-02-22,Person_43
-Case_71,Person_23,Phone_25,Vehicle_18,Kanpur,Robbery,2026-01-19,Person_40
+Case_71,Person_23,Phone_25,Vehicle_18,Kanpur,Robbery,2026-01-19,Person_40 
 Case_72,Person_10,Phone_30,Vehicle_8,Kanpur,Fraud,2026-03-28,Person_12
 Case_73,Person_27,Phone_1,Vehicle_6,Agra,Cybercrime,2026-02-15,Person_27
 Case_74,Person_43,Phone_28,Vehicle_8,Noida,Fraud,2025-02-25,Person_45

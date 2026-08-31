@@ -3,52 +3,143 @@ import networkx as nx
 from sklearn.ensemble import IsolationForest
 
 
-def calculate_ai_anomaly(df, person_name):
+def calculate_ai_anomaly(data, person_name):
     """
     Calculate an AI-based network anomaly score
-    for a person using Isolation Forest.
+    using relationships collected from multiple sources.
     """
 
-    # --------------------------------------------------------
-    # BUILD PERSON NETWORK
-    # --------------------------------------------------------
-
-    connections = df[
-        ["Person", "Associated_Person"]
-    ].drop_duplicates()
-
-    connections = connections[
-        connections["Person"]
-        != connections["Associated_Person"]
-    ]
+    # ========================================================
+    # BUILD UNIFIED PERSON GRAPH
+    # ========================================================
 
     G = nx.Graph()
 
-    for _, row in connections.iterrows():
+    # --------------------------------------------------------
+    # CDR relationships
+    # --------------------------------------------------------
 
-        G.add_edge(
-            row["Person"],
-            row["Associated_Person"]
-        )
+    if "cdr" in data:
 
+        cdr_df = data["cdr"]
+
+        if (
+            "Caller" in cdr_df.columns
+            and "Receiver" in cdr_df.columns
+        ):
+
+            for _, row in cdr_df.dropna(
+                subset=["Caller", "Receiver"]
+            ).iterrows():
+
+                if row["Caller"] != row["Receiver"]:
+
+                    G.add_edge(
+                        row["Caller"],
+                        row["Receiver"]
+                    )
 
     # --------------------------------------------------------
+    # Financial relationships
+    # --------------------------------------------------------
+
+    if "financial" in data:
+
+        financial_df = data["financial"]
+
+        if (
+            "Sender" in financial_df.columns
+            and "Receiver" in financial_df.columns
+        ):
+
+            for _, row in financial_df.dropna(
+                subset=["Sender", "Receiver"]
+            ).iterrows():
+
+                if row["Sender"] != row["Receiver"]:
+
+                    G.add_edge(
+                        row["Sender"],
+                        row["Receiver"]
+                    )
+
+    # --------------------------------------------------------
+    # Add people from FIR records
+    # --------------------------------------------------------
+
+    if "fir_police" in data:
+
+        fir_df = data["fir_police"]
+
+        if "Person" in fir_df.columns:
+
+            for person in fir_df["Person"].dropna().unique():
+
+                G.add_node(person)
+
+    # --------------------------------------------------------
+    # Add people from surveillance
+    # --------------------------------------------------------
+
+    if "surveillance" in data:
+
+        surveillance_df = data["surveillance"]
+
+        if "Person" in surveillance_df.columns:
+
+            for person in surveillance_df[
+                "Person"
+            ].dropna().unique():
+
+                G.add_node(person)
+
+    # --------------------------------------------------------
+    # Add people from social media
+    # --------------------------------------------------------
+
+    if "social_media" in data:
+
+        social_df = data["social_media"]
+
+        if "Person" in social_df.columns:
+
+            for person in social_df[
+                "Person"
+            ].dropna().unique():
+
+                G.add_node(person)
+
+    # --------------------------------------------------------
+    # Add people from criminal history
+    # --------------------------------------------------------
+
+    if "criminal_history" in data:
+
+        history_df = data["criminal_history"]
+
+        if "Person" in history_df.columns:
+
+            for person in history_df[
+                "Person"
+            ].dropna().unique():
+
+                G.add_node(person)
+
+    # ========================================================
     # CHECK PERSON
-    # --------------------------------------------------------
+    # ========================================================
 
     if person_name not in G:
 
         return None
 
-
-    # --------------------------------------------------------
-    # CREATE FEATURES FOR EVERY PERSON
-    # --------------------------------------------------------
+    # ========================================================
+    # CREATE FEATURES
+    # ========================================================
 
     features = []
 
     people = list(G.nodes())
-
 
     for person in people:
 
@@ -74,18 +165,18 @@ def calculate_ai_anomaly(df, person_name):
 
             average_neighbor_degree = 0
 
-
         clustering = nx.clustering(
             G,
             person
         )
 
-
         features.append({
 
-            "Person": person,
+            "Person":
+                person,
 
-            "Degree": degree,
+            "Degree":
+                degree,
 
             "Average_Neighbor_Degree":
                 average_neighbor_degree,
@@ -95,15 +186,13 @@ def calculate_ai_anomaly(df, person_name):
 
         })
 
-
     feature_df = pd.DataFrame(
         features
     )
 
-
-    # --------------------------------------------------------
+    # ========================================================
     # SELECT ML FEATURES
-    # --------------------------------------------------------
+    # ========================================================
 
     X = feature_df[
         [
@@ -113,10 +202,9 @@ def calculate_ai_anomaly(df, person_name):
         ]
     ]
 
-
-    # --------------------------------------------------------
-    # TRAIN ISOLATION FOREST
-    # --------------------------------------------------------
+    # ========================================================
+    # ISOLATION FOREST
+    # ========================================================
 
     model = IsolationForest(
 
@@ -126,43 +214,31 @@ def calculate_ai_anomaly(df, person_name):
 
     )
 
-
     model.fit(X)
-
-
-    # --------------------------------------------------------
-    # PREDICT ANOMALY
-    # --------------------------------------------------------
 
     predictions = model.predict(X)
 
     anomaly_scores = model.decision_function(X)
 
-
     feature_df["Prediction"] = predictions
 
-    feature_df["Anomaly_Score"] = (
-        anomaly_scores
-    )
+    feature_df["Anomaly_Score"] = anomaly_scores
 
-
-    # --------------------------------------------------------
-    # GET SELECTED PERSON
-    # --------------------------------------------------------
+    # ========================================================
+    # SELECT PERSON
+    # ========================================================
 
     person_data = feature_df[
         feature_df["Person"] == person_name
     ].iloc[0]
 
-
     raw_score = float(
         person_data["Anomaly_Score"]
     )
 
-
-    # --------------------------------------------------------
-    # CONVERT SCORE TO 0-100
-    # --------------------------------------------------------
+    # ========================================================
+    # NORMALIZE TO 0-100
+    # ========================================================
 
     min_score = float(
         feature_df["Anomaly_Score"].min()
@@ -171,7 +247,6 @@ def calculate_ai_anomaly(df, person_name):
     max_score = float(
         feature_df["Anomaly_Score"].max()
     )
-
 
     if max_score == min_score:
 
@@ -185,22 +260,18 @@ def calculate_ai_anomaly(df, person_name):
             (max_score - min_score)
         )
 
-        # Lower Isolation Forest scores
-        # indicate more anomalous observations.
         ai_score = (
             1 - normalized
         ) * 100
-
 
     ai_score = round(
         float(ai_score),
         2
     )
 
-
-    # --------------------------------------------------------
-    # AI ASSESSMENT
-    # --------------------------------------------------------
+    # ========================================================
+    # ASSESSMENT
+    # ========================================================
 
     if ai_score >= 70:
 
@@ -214,10 +285,9 @@ def calculate_ai_anomaly(df, person_name):
 
         assessment = "LOW ANOMALY"
 
-
-    # --------------------------------------------------------
+    # ========================================================
     # RETURN RESULT
-    # --------------------------------------------------------
+    # ========================================================
 
     return {
 
@@ -230,10 +300,22 @@ def calculate_ai_anomaly(df, person_name):
         "ml_model":
             "Isolation Forest",
 
+        "data_sources":
+            [
+                "FIR / Police Records",
+                "CDR Records",
+                "Financial Transactions",
+                "Surveillance Reports",
+                "Social Media Intelligence",
+                "Criminal History"
+            ],
+
         "features": {
 
             "degree":
-                int(person_data["Degree"]),
+                int(
+                    person_data["Degree"]
+                ),
 
             "average_neighbor_degree":
                 round(
